@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Projects</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #1e3a8a;
+        }
+
+        .description {
+            color: #64748b;
+            margin: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .info {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e2e8f0;
+        }
+
+        .PLANNED {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .IN_PROGRESS {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .COMPLETED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .ON_HOLD {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .CANCELLED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>Projects Management</h1>
+            <p class="description">
+                Create, manage and monitor company projects.
+            </p>
+        </div>
+
+        <div>
+            <a th:href="@{/dashboard}" class="btn secondary">
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/projects/new}" class="btn primary">
+                + Create Project
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Success Message -->
+    <div th:if="${successMessage}"
+         class="message success-message"
+         th:text="${successMessage}">
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}"
+         class="message error-message"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="card">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Project Name</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="project : ${projects}">
+
+                    <td th:text="${project.id}"></td>
+
+                    <td>
+                        <strong th:text="${project.projectName}"></strong>
+                    </td>
+
+                    <td th:text="${project.startDate}"></td>
+
+                    <td th:text="${project.endDate != null ? project.endDate : 'Not set'}"></td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="' ' + ${project.status}"
+                              th:text="${project.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="actions">
+
+                            <a th:href="@{/admin/projects/{id}(id=${project.id})}"
+                               class="btn info">
+                                View
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(projects)}">
+
+                    <td colspan="6" class="empty">
+                        No projects found.
+                        Click Create Project to add your first project.
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

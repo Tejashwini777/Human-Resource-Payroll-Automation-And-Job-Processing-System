@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Official Payslip</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .topbar {
+            background: #1e3a8a;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar h2 {
+            font-size: 21px;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .banner {
+            background: linear-gradient(120deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 28px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .banner h1 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .banner p {
+            color: #dbeafe;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 11px 17px;
+            border-radius: 7px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .btn-white {
+            background: white;
+            color: #1e3a8a;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .page {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .payslip {
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 45px;
+            box-shadow: 0 5px 20px rgba(15, 23, 42, 0.07);
+        }
+
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #1e293b;
+        }
+
+        .company-header h2 {
+            color: #1e3a8a;
+            margin-bottom: 9px;
+        }
+
+        .company-header p {
+            color: #64748b;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .period {
+            text-align: right;
+        }
+
+        .section-title {
+            margin: 25px 0 12px;
+            color: #1e3a8a;
+            font-size: 16px;
+        }
+
+        .details-table,
+        .salary-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details-table td {
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+            width: 25%;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .details-table td:nth-child(odd) {
+            background: #f1f5f9;
+            font-weight: bold;
+        }
+
+        .salary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .salary-table th,
+        .salary-table td {
+            padding: 13px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .salary-table th {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .salary-table td:last-child,
+        .salary-table th:last-child {
+            text-align: right;
+        }
+
+        .net-pay {
+            margin-top: 25px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .net-pay h2 {
+            color: #1e3a8a;
+            font-size: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            .banner, .company-header, .net-pay, .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .salary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payslip {
+                padding: 20px;
+            }
+
+            .period {
+                text-align: left;
+            }
+
+            .actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .topbar, .banner, .no-print {
+                display: none !important;
+            }
+
+            .page {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .payslip {
+                border: none;
+                box-shadow: none;
+                padding: 15px;
+            }
+
+            .salary-table th,
+            .details-table td:nth-child(odd),
+            .net-pay {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>🏢 PeopleSync HRMS</h2>
+    <a th:href="@{/dashboard}">Back to Dashboard</a>
+</header>
+
+<section class="banner">
+    <div>
+        <h1>▤ Official Salary Payslip</h1>
+        <p>
+            Monthly compensation statement for
+            <strong th:text="${payrollEmployee.firstName + ' ' + payrollEmployee.lastName}"></strong>
+            •
+            <span th:text="${payroll.salaryMonth}"></span>
+        </p>
+    </div>
+
+    <div class="actions no-print">
+        <a class="btn btn-white"
+           th:href="@{/payroll/payslip/{id}/pdf(id=${payroll.id})}">
+            📄 Download PDF
+        </a>
+
+        <button class="btn btn-white" onclick="window.print()">
+            🖨 Print Payslip
+        </button>
+    </div>
+</section>
+
+<main class="page">
+
+    <article class="payslip">
+
+        <div class="company-header">
+            <div>
+                <h2>🏢 PeopleSync HRMS</h2>
+                <p>Human Resource Management System</p>
+                <p>Hyderabad, Telangana, India</p>
+            </div>
+
+            <div class="period">
+                <strong>OFFICIAL PAYSLIP</strong>
+                <p th:text="${payroll.salaryMonth}">2026-10</p>
+                <p>
+                    Generated:
+                    <span th:text="${payroll.generatedDate != null
+                        ? #temporals.format(payroll.generatedDate, 'dd-MM-yyyy')
+                        : '-'}">11-11-2026</span>
+                </p>
+            </div>
+        </div>
+
+        <h3 class="section-title">EMPLOYEE & BANK DETAILS</h3>
+
+        <table class="details-table">
+            <tr>
+                <td>Employee Name</td>
+                <td th:text="${payrollEmployee.firstName + ' ' + payrollEmployee.lastName}"></td>
+                <td>Employee ID</td>
+                <td th:text="${payrollEmployee.empCode}"></td>
+            </tr>
+
+            <tr>
+                <td>Department</td>
+                <td th:text="${payrollEmployee.department ?: '-'}"></td>
+                <td>Designation</td>
+                <td th:text="${payrollEmployee.designation}"></td>
+            </tr>
+
+            <tr>
+                <td>Bank Account</td>
+                <td>
+                    <span th:text="${payrollEmployee.bankName ?: '-'}"></span>
+                    <br>
+                    <span th:text="${payrollEmployee.bankAccount ?: '-'}"></span>
+                </td>
+                <td>Account Holder</td>
+                <td th:text="${payrollEmployee.accountHolderName ?: '-'}"></td>
+            </tr>
+
+            <tr>
+                <td>IFSC Code</td>
+                <td th:text="${payrollEmployee.ifscCode ?: '-'}"></td>
+                <td>Date of Joining</td>
+                <td th:text="${payrollEmployee.dateOfJoining != null
+                    ? #temporals.format(payrollEmployee.dateOfJoining, 'dd MMM yyyy')
+                    : '-'}"></td>
+            </tr>
+        </table>
+
+        <h3 class="section-title">SALARY BREAKDOWN</h3>
+
+        <div class="salary-grid">
+
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>EARNINGS COMPONENT</th>
+                        <th>AMOUNT (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Monthly Basic Pay</td>
+                        <td th:text="${#numbers.formatDecimal(payroll.monthlyBasic, 1, 2)}"></td>
+                    </tr>
+                    <tr>
+                        <td>Gross Earnings</td>
+                        <td th:text="${#numbers.formatDecimal(payroll.monthlyBasic, 1, 2)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>DEDUCTIONS COMPONENT</th>
+                        <th>AMOUNT (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Provident Fund (PF)</td>
+                        <td th:text="${#numbers.formatDecimal(payroll.pfAmount, 1, 2)}"></td>
+                    </tr>
+                    <tr>
+                        <td>Loss of Pay (LOP)</td>
+                        <td th:text="${#numbers.formatDecimal(payroll.lopAmount, 1, 2)}"></td>
+                    </tr>
+                    <tr>
+                        <td>Income Tax (TDS)</td>
+                        <td th:text="${#numbers.formatDecimal(payroll.taxAmount, 1, 2)}"></td>
+                    </tr>
+                    <tr>
+                        <th>Total Deductions</th>
+                        <th th:text="${#numbers.formatDecimal(
+                            payroll.pfAmount + payroll.lopAmount + payroll.taxAmount, 1, 2)}">
+                        </th>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="net-pay">
+            <div>
+                <strong>NET SALARY PAYABLE</strong>
+                <p>Final take-home salary</p>
+            </div>
+
+            <h2>
+                ₹<span th:text="${#numbers.formatDecimal(payroll.netPay, 1, 2)}"></span>
+            </h2>
+        </div>
+
+        <div style="margin-top:20px;">
+            Payment Status:
+            <span class="status"
+                  th:style="${payroll.paymentStatus == 'PAID'}
+                    ? 'background:#dcfce7;color:#15803d'
+                    : 'background:#fef3c7;color:#92400e'"
+                  th:text="${payroll.paymentStatus}">
+                GENERATED
+            </span>
+        </div>
+
+        <div class="footer">
+            <div>
+                <strong>PeopleSync HRMS</strong>
+                <p>This is a system-generated payslip.</p>
+            </div>
+
+            <div style="text-align:right;">
+                <strong>Authorized Signatory</strong>
+                <p>Human Resources Department</p>
+            </div>
+        </div>
+
+    </article>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Project Form</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .05);
+        }
+
+        h1 {
+            color: #1e3a8a;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: 600;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 7px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Create New Project</h1>
+
+        <p>Enter the project information below.</p>
+
+        <!-- Error Message -->
+        <div th:if="${errorMessage}"
+             class="error-message"
+             th:text="${errorMessage}">
+        </div>
+
+        <!-- Project Creation Form -->
+        <form th:action="@{/admin/projects/create}"
+              th:object="${project}"
+              method="post">
+
+            <label>Project Name *</label>
+
+            <input type="text"
+                   th:field="*{projectName}"
+                   placeholder="Enter project name"
+                   maxlength="150"
+                   required>
+
+            <label>Project Description</label>
+
+            <textarea th:field="*{description}"
+                      placeholder="Enter project description">
+            </textarea>
+
+            <label>Start Date *</label>
+
+            <input type="date"
+                   th:field="*{startDate}"
+                   required>
+
+            <label>End Date</label>
+
+            <input type="date"
+                   th:field="*{endDate}">
+
+            <label>Project Status *</label>
+
+            <select th:field="*{status}" required>
+
+                <option value="PLANNED">Planned</option>
+
+                <option value="IN_PROGRESS">In Progress</option>
+
+                <option value="COMPLETED">Completed</option>
+
+                <option value="ON_HOLD">On Hold</option>
+
+                <option value="CANCELLED">Cancelled</option>
+
+            </select>
+
+            <div class="buttons">
+
+                <button type="submit" class="btn primary">
+                    Save Project
+                </button>
+
+                <a th:href="@{/admin/projects}"
+                   class="btn secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

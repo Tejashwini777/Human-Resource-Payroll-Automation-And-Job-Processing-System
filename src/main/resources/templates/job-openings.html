@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Job Openings</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-bg: #0f172a;
+            --body-bg: #f6f9fc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--body-bg);
+            color: var(--text);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 25px 12px;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 5px 15px 35px;
+            border-bottom: 1px solid #273449;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            display: block;
+            text-decoration: none;
+            color: #cbd5e1;
+            padding: 15px;
+            margin-bottom: 7px;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar-title {
+            color: #526783;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .user-info small {
+            color: var(--primary);
+        }
+
+        .logout {
+            text-decoration: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 11px 18px;
+            border-radius: 8px;
+            margin-left: 10px;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1150px;
+        }
+
+        th {
+            text-align: left;
+            color: #526783;
+            font-size: 12px;
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 17px 12px;
+            border-bottom: 1px solid #edf1f5;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .job-title {
+            font-weight: bold;
+            color: #0f172a;
+            min-width: 140px;
+        }
+
+        .qualification {
+            min-width: 170px;
+            line-height: 1.5;
+        }
+
+        .skills {
+            min-width: 220px;
+            max-width: 300px;
+            line-height: 1.6;
+            color: #475569;
+            white-space: normal;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .open {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .closed {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .edit-btn {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .toggle-btn {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+        }
+
+        .empty h3 {
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 75px;
+            }
+
+            .brand {
+                font-size: 0;
+                padding: 10px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .main {
+                margin-left: 75px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .user-info strong,
+            .user-info small {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">👥 PeopleSync</div>
+
+        <nav class="nav-links">
+            <a href="/dashboard">📊 Admin Dashboard</a>
+            <a href="/dashboard#section-employees">👥 All Employees</a>
+            <a href="/dashboard#section-attendance">🗓️ Attendance</a>
+            <a href="/dashboard#section-leaves">📄 Leave Approvals</a>
+            <a href="/dashboard#section-payroll">💳 Payroll</a>
+            <a href="/dashboard#section-projects">📁 Projects</a>
+            <a href="/job-openings" class="active">💼 Job Openings</a>
+			<a href="/dashboard#section-recruitment">📋 Recruitment</a>
+            <a href="/dashboard#section-candidates">🎯 Candidates</a>
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                PeopleSync HRMS • Portal
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">HR</div>
+
+                <div>
+                    <strong>HR Portal</strong><br>
+                    <small>Human Resources</small>
+                </div>
+
+                <a href="/logout" class="logout">Logout</a>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <!-- Page Heading -->
+            <div class="page-heading">
+
+                <div>
+                    <h2>Job Openings</h2>
+                    <p>Create and manage available job opportunities.</p>
+                </div>
+
+                <a th:href="@{/job-openings/new}" class="add-btn">
+                    + Add New Job
+                </a>
+
+            </div>
+
+            <!-- Success Message -->
+            <div th:if="${successMessage}"
+                 class="message success"
+                 th:text="${successMessage}">
+            </div>
+
+            <!-- Error Message -->
+            <div th:if="${errorMessage}"
+                 class="message error"
+                 th:text="${errorMessage}">
+            </div>
+
+            <!-- Job Table -->
+            <div class="card">
+
+                <div class="table-wrapper"
+                     th:if="${not #lists.isEmpty(jobOpenings)}">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>JOB ID</th>
+                                <th>JOB TITLE</th>
+                         
+						       <th>QUALIFICATION</th>
+                                <th>REQUIRED SKILLS</th>
+                                <th>EXPERIENCE</th>
+                                <th>OPENINGS</th>
+                                <th>POSTED DATE</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="job : ${jobOpenings}">
+
+                                <td th:text="${job.id}"></td>
+
+                                <td class="job-title"
+                                    th:text="${job.jobTitle}">
+                                </td>
+
+                                <td class="qualification"
+                                    th:text="${job.qualification}">
+                                </td>
+
+                                <td class="skills"
+                                    th:text="${job.requiredSkills}">
+                                </td>
+
+                                <td th:text="${job.experienceRequired}"></td>
+
+                                <td th:text="${job.openingsCount}"></td>
+
+                                <td th:text="${job.postedDate}"></td>
+
+                                <td>
+                                    <span class="status"
+                                          th:classappend="${job.jobStatus == 'OPEN'} ? ' open' : ' closed'"
+                                          th:text="${job.jobStatus}">
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <!-- Edit -->
+                                        <a th:href="@{/job-openings/edit/{id}(id=${job.id})}"
+                                           class="action-btn edit-btn">
+                                            Edit
+                                        </a>
+
+                                        <!-- Open / Close -->
+                                        <form th:action="@{/job-openings/toggle-status/{id}(id=${job.id})}"
+                                              method="post">
+
+                                            <button type="submit"
+                                                    class="action-btn toggle-btn"
+                                                    th:text="${job.jobStatus == 'OPEN'} ? 'Close' : 'Open'">
+                                            </button>
+
+                                        </form>
+
+                                        <!-- Delete -->
+                                        <form th:action="@{/job-openings/delete/{id}(id=${job.id})}"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this job?');">
+
+                                            <button type="submit"
+                                                    class="action-btn delete-btn">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty"
+                     th:if="${#lists.isEmpty(jobOpenings)}">
+
+                    <h3>No Job Openings Found</h3>
+
+                    <p>There are no jobs available right now.</p>
+
+                    <br>
+
+                    <a th:href="@{/job-openings/new}" class="add-btn">
+                        Create Your First Job
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Job Form</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-bg: #0f172a;
+            --body-bg: #f6f9fc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--body-bg);
+            color: var(--text);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 25px 12px;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 5px 15px 35px;
+            border-bottom: 1px solid #273449;
+        }
+
+        .nav-links {
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            display: block;
+            text-decoration: none;
+            color: #cbd5e1;
+            padding: 15px;
+            margin-bottom: 7px;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .main {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar-title {
+            color: #526783;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .user-info small {
+            color: var(--primary);
+        }
+
+        .logout {
+            text-decoration: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 11px 18px;
+            border-radius: 8px;
+            margin-left: 10px;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 30px;
+            max-width: 900px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px #dbeafe;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            padding: 13px 23px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .save-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                width: 75px;
+            }
+
+            .brand {
+                font-size: 0;
+                padding: 10px;
+            }
+
+            .nav-links a {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .main {
+                margin-left: 75px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .user-info strong,
+            .user-info small {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">👥 PeopleSync</div>
+
+        <nav class="nav-links">
+            <a href="/dashboard">📊 Admin Dashboard</a>
+            <a href="/dashboard#section-employees">👥 All Employees</a>
+            <a href="/dashboard#section-attendance">🗓️ Attendance</a>
+            <a href="/dashboard#section-leaves">📄 Leave Approvals</a>
+            <a href="/dashboard#section-payroll">💳 Payroll</a>
+            <a href="/dashboard#section-projects">📁 Projects</a>
+            <a href="/job-openings" class="active">💼 Job Openings</a>
+            <a href="/dashboard#section-candidates">🎯 Candidates</a>
+        </nav>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="topbar-title">
+                PeopleSync HRMS • Portal
+            </div>
+
+            <div class="user-info">
+
+                <div class="avatar">HR</div>
+
+                <div>
+                    <strong>HR Portal</strong><br>
+                    <small>Human Resources</small>
+                </div>
+
+                <a href="/logout" class="logout">Logout</a>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <!-- Page Heading -->
+            <div class="page-heading">
+
+                <h2 th:text="${pageTitle}">Create Job Opening</h2>
+
+                <p>Enter the job details below.</p>
+
+            </div>
+
+            <div class="form-card">
+
+                <!-- Error Message -->
+                <div th:if="${errorMessage}"
+                     class="error-message"
+                     th:text="${errorMessage}">
+                </div>
+
+                <form th:action="@{/job-openings/save}"
+                      th:object="${jobOpening}"
+                      method="post">
+
+                    <!-- Hidden fields for editing -->
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{postedDate}">
+                    <input type="hidden" th:field="*{jobStatus}">
+
+                    <div class="form-grid">
+
+                        <!-- Job Title -->
+                        <div class="form-group">
+
+                            <label>
+                                Job Title <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   th:field="*{jobTitle}"
+                                   placeholder="Example: Java Developer"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <!-- Qualification -->
+                        <div class="form-group">
+
+                            <label>
+                                Qualification <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   th:field="*{qualification}"
+                                   placeholder="Example: B.Tech / B.E / M.Tech"
+                                   maxlength="150"
+                                   required>
+
+                        </div>
+
+                        <!-- Experience -->
+                        <div class="form-group">
+
+                            <label>Experience Required</label>
+
+                            <input type="text"
+                                   th:field="*{experienceRequired}"
+                                   placeholder="Example: 0-2 Years"
+                                   maxlength="100">
+
+                        </div>
+
+                        <!-- Number of Openings -->
+                        <div class="form-group">
+
+                            <label>
+                                Number of Openings <span class="required">*</span>
+                            </label>
+
+                            <input type="number"
+                                   th:field="*{openingsCount}"
+                                   min="1"
+                                   placeholder="Example: 5"
+                                   required>
+
+                        </div>
+
+                        <!-- Required Skills -->
+                        <div class="form-group full">
+
+                            <label>
+                                Required Skills <span class="required">*</span>
+                            </label>
+
+                            <textarea th:field="*{requiredSkills}"
+                                      maxlength="1000"
+                                      placeholder="Example: Java, SQL, Spring Boot, Hibernate, REST API"
+                                      required></textarea>
+
+                        </div>
+
+                        <!-- Job Description -->
+                        <div class="form-group full">
+
+                            <label>Job Description</label>
+
+                            <textarea th:field="*{jobDescription}"
+                                      maxlength="2000"
+                                      placeholder="Enter job responsibilities, roles, qualifications and other details..."></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-actions">
+
+                        <button type="submit" class="btn save-btn">
+                            Save Job
+                        </button>
+
+                        <a th:href="@{/job-openings}"
+                           class="btn cancel-btn">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

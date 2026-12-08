@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PeopleSync | Job Application</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #263248;
+        }
+
+        .header {
+            background: #1e3a8a;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        .header h2 {
+            font-size: 23px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .job-info {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            border-left: 5px solid #2563eb;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .job-info h2 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .job-info p {
+            color: #64748b;
+            margin-top: 7px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        }
+
+        .form-card h2 {
+            margin-bottom: 8px;
+            color: #1e3a8a;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        /* Resume Upload */
+        input[type="file"] {
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        .file-help {
+            color: #64748b;
+            margin-top: 7px;
+            font-size: 12px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .cancel-btn {
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>PeopleSync HRMS</h2>
+</header>
+
+<div class="container">
+
+    <!-- JOB DETAILS -->
+
+    <div class="job-info">
+
+        <h2 th:text="${job.jobTitle}">Software Developer</h2>
+
+        <p>
+            <strong>Qualification:</strong>
+            <span th:text="${job.qualification}">B.Tech</span>
+        </p>
+
+        <p>
+            <strong>Experience:</strong>
+            <span th:text="${job.experienceRequired}">Fresher</span>
+        </p>
+
+        <p>
+            <strong>Required Skills:</strong>
+            <span th:text="${job.requiredSkills}">Java, SQL</span>
+        </p>
+
+    </div>
+
+    <!-- APPLICATION FORM -->
+
+    <div class="form-card">
+
+        <h2>Job Application Form</h2>
+
+        <p class="subtitle">
+            Please provide your details to apply for this position.
+        </p>
+
+        <p class="error"
+           th:if="${errorMessage}"
+           th:text="${errorMessage}">
+        </p>
+
+        <form th:action="@{/candidate/apply/{jobId}(jobId=${job.id})}"
+              th:object="${application}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <div class="form-grid">
+
+                <!-- FULL NAME -->
+
+                <div class="form-group">
+
+                    <label>Full Name</label>
+
+                    <input type="text"
+                           th:value="${employee.firstName + ' ' + employee.lastName}"
+                           readonly>
+
+                </div>
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label>Email Address</label>
+
+                    <input type="email"
+                           th:value="${employee.email}"
+                           readonly>
+
+                </div>
+
+                <!-- MOBILE -->
+
+                <div class="form-group">
+
+                    <label>Mobile Number *</label>
+
+                    <input type="text"
+                           th:field="*{mobileNo}"
+                           placeholder="Enter mobile number"
+                           required>
+
+                </div>
+
+                <!-- QUALIFICATION -->
+
+                <div class="form-group">
+
+                    <label>Qualification *</label>
+
+                    <input type="text"
+                           th:field="*{qualification}"
+                           placeholder="e.g. B.Tech - IT"
+                           required>
+
+                </div>
+
+                <!-- COLLEGE -->
+
+                <div class="form-group">
+
+                    <label>College Name *</label>
+
+                    <input type="text"
+                           th:field="*{collegeName}"
+                           placeholder="Enter college name"
+                           required>
+
+                </div>
+
+                <!-- CGPA -->
+
+                <div class="form-group">
+
+                    <label>CGPA *</label>
+
+                    <input type="number"
+                           th:field="*{cgpa}"
+                           min="0"
+                           max="10"
+                           step="0.01"
+                           placeholder="e.g. 8.5"
+                           required>
+
+                </div>
+
+                <!-- GRADUATION YEAR -->
+
+                <div class="form-group">
+
+                    <label>Graduation Year</label>
+
+                    <input type="number"
+                           th:field="*{graduationYear}"
+                           min="1990"
+                           max="2100"
+                           placeholder="e.g. 2026">
+
+                </div>
+
+                <!-- ADDRESS -->
+
+                <div class="form-group full-width">
+
+                    <label>Address *</label>
+
+                    <textarea th:field="*{address}"
+                              placeholder="Enter your complete address"
+                              required></textarea>
+
+                </div>
+
+                <!-- CITY -->
+
+                <div class="form-group">
+
+                    <label>City</label>
+
+                    <input type="text"
+                           th:field="*{city}"
+                           placeholder="Enter city">
+
+                </div>
+
+                <!-- STATE -->
+
+                <div class="form-group">
+
+                    <label>State</label>
+
+                    <input type="text"
+                           th:field="*{state}"
+                           placeholder="Enter state">
+
+                </div>
+
+                <!-- PIN CODE -->
+
+                <div class="form-group">
+
+                    <label>PIN Code</label>
+
+                    <input type="text"
+                           th:field="*{pinCode}"
+                           placeholder="Enter PIN code">
+
+                </div>
+
+                <!-- RESUME UPLOAD -->
+
+                <div class="form-group full-width">
+
+                    <label>Upload Resume *</label>
+
+                    <input type="file"
+                           name="resume"
+                           accept=".pdf,.doc,.docx"
+                           required>
+
+                    <small class="file-help">
+                        Accepted formats: PDF, DOC, DOCX.
+                        Maximum file size: 5 MB.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- BUTTONS -->
+
+            <div class="buttons">
+
+                <button type="submit">
+                    Submit Application
+                </button>
+
+                <a th:href="@{/dashboard}" class="cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

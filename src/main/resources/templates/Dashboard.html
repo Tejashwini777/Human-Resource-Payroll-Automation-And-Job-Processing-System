@@ -1,0 +1,3627 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync HRMS | Portal</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-bg: #0f172a;
+            --sidebar-text: #94a3b8;
+            --sidebar-hover: #1e293b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            padding: 24px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* MAIN AREA */
+
+        .main-wrapper {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-title {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .user-meta h4 {
+            font-size: 15px;
+        }
+
+        .user-meta p {
+            color: var(--primary);
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .btn-logout {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        /* ALERTS */
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* PROFILE */
+
+        .profile-summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .summary-avatar {
+            width: 65px;
+            height: 65px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .summary-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 20px;
+            flex: 1;
+        }
+
+        .detail-item h6 {
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .detail-item p {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* CLOCK WIDGET */
+
+        .keka-punch-widget {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border-radius: 14px;
+            padding: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 20px;
+        }
+
+        .punch-time-display h2 {
+            font-size: 36px;
+        }
+
+        .punch-time-display p {
+            margin-top: 8px;
+            color: #bfdbfe;
+        }
+
+        .btn-punch-in,
+        .btn-punch-out {
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-punch-in {
+            background: #10b981;
+        }
+
+        .btn-punch-out {
+            background: #f97316;
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .green { background: #dcfce7; }
+        .yellow { background: #fef3c7; }
+        .orange { background: #ffedd5; }
+        .blue { background: #e0f2fe; }
+
+        .stat-info h3 {
+            font-size: 25px;
+        }
+
+        .stat-info p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* CARDS AND TABLES */
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 19px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th {
+            text-align: left;
+            padding: 13px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 13px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        /* BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-present {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge-progress {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        /* BUTTONS */
+
+        .btn-primary,
+        .btn-approve,
+        .btn-delete,
+        .btn-secondary {
+            border: none;
+            border-radius: 7px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-approve {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        /* EDIT EMPLOYEE BUTTON */
+
+        .btn-edit {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .btn-edit:hover {
+            background: #1d4ed8;
+        }
+
+        /* FORMS */
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .leave-balance-box {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 15px 18px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 22px;
+        }
+
+        .section-description {
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* MODAL */
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .modal-card {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            border-radius: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main-wrapper {
+                margin-left: 210px;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+      
+		
+		/* =========================================
+		   MOBILE LAYOUT
+		========================================= */
+		@media (max-width: 650px) {
+		    .sidebar {
+		        width: 65px;
+		    }
+
+		    .brand {
+		        padding: 15px 10px;
+		        font-size: 0;
+		    }
+
+		    .nav-link {
+		        justify-content: center;
+		        padding: 13px 5px;
+		        font-size: 0;
+		    }
+
+		    .nav-link span:first-child {
+		        font-size: 20px;
+		    }
+
+		    .main-wrapper {
+		        margin-left: 65px;
+		    }
+
+		    .topbar {
+		        padding: 0 10px;
+		    }
+
+		    .user-meta {
+		        display: none;
+		    }
+
+		    .profile-summary-card {
+		        align-items: flex-start;
+		        flex-direction: column;
+		    }
+
+		    .keka-punch-widget {
+		        align-items: flex-start;
+		        flex-direction: column;
+		    }
+
+		    .form-grid {
+		        grid-template-columns: 1fr;
+		        gap: 0;
+		    }
+		}
+
+		/* =========================================
+		   PeopleSync RECRUITMENT DASHBOARD
+		   DESKTOP DESIGN
+		========================================= */
+
+		#section-recruitment {
+		    width: 100%;
+		}
+
+		/* Four summary cards in one row */
+		#section-recruitment .recruitment-stats,
+		#recruitmentSummaryCards {
+		    display: grid !important;
+		    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+		    gap: 16px !important;
+		    width: 100%;
+		    margin: 22px 0 !important;
+		}
+
+		/* Summary card design */
+		#section-recruitment .recruitment-stat,
+		#recruitmentSummaryCards .recruitment-summary-card {
+		    background: #ffffff !important;
+		    border: 1px solid #e2e8f0 !important;
+		    border-top: 4px solid #2563eb !important;
+		    border-radius: 12px !important;
+		    padding: 20px !important;
+		    min-width: 0 !important;
+		    min-height: 100px;
+		    display: flex !important;
+		    flex-direction: row !important;
+		    align-items: center !important;
+		    gap: 14px !important;
+		    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+		}
+
+		/* Card border colors */
+		#section-recruitment .recruitment-stat.purple {
+		    border-top-color: #8b5cf6 !important;
+		}
+
+		#section-recruitment .recruitment-stat.orange {
+		    border-top-color: #f59e0b !important;
+		}
+
+		#section-recruitment .recruitment-stat.green {
+		    border-top-color: #10b981 !important;
+		}
+
+		/* Recruitment icons */
+		#section-recruitment .recruitment-icon,
+		#recruitmentSummaryCards .recruitment-icon {
+		    display: flex !important;
+		    align-items: center !important;
+		    justify-content: center !important;
+		    width: 45px !important;
+		    height: 45px !important;
+		    min-width: 45px !important;
+		    border-radius: 10px !important;
+		    font-size: 21px !important;
+		    background: #e0f2fe;
+		}
+
+		#recruitmentSummaryCards .icon-blue {
+		    background: #dcfce7 !important;
+		}
+
+		#recruitmentSummaryCards .icon-purple {
+		    background: #ede9fe !important;
+		}
+
+		#recruitmentSummaryCards .icon-yellow {
+		    background: #fef3c7 !important;
+		}
+
+		#recruitmentSummaryCards .icon-green {
+		    background: #ffedd5 !important;
+		}
+
+		/* Card text */
+		#section-recruitment .recruitment-stat small {
+		    color: #64748b;
+		    font-size: 12px;
+		    font-weight: 700;
+		}
+
+		#section-recruitment .recruitment-stat h3,
+		#recruitmentSummaryCards .recruitment-card-info h3 {
+		    color: #0f172a;
+		    font-size: 27px !important;
+		    font-weight: 700;
+		    margin: 5px 0 !important;
+		    line-height: 1.2;
+		}
+
+		#section-recruitment .recruitment-stat p,
+		#recruitmentSummaryCards .recruitment-card-info p {
+		    color: #64748b;
+		    font-size: 13px;
+		    margin: 0 !important;
+		}
+
+		/* If card text uses recruitment-card-info */
+		#recruitmentSummaryCards .recruitment-card-info {
+		    display: flex !important;
+		    flex-direction: column !important;
+		    gap: 3px;
+		    min-width: 0;
+		}
+
+		/* Recruitment filters */
+		#section-recruitment .recruitment-filters {
+		    display: grid !important;
+		    grid-template-columns: 1.5fr 1fr 1fr auto;
+		    gap: 12px;
+		    align-items: center;
+		    background: #ffffff;
+		    border: 1px solid #e2e8f0;
+		    border-radius: 12px;
+		    padding: 18px;
+		    margin: 20px 0;
+		}
+
+		#section-recruitment .recruitment-filters input,
+		#section-recruitment .recruitment-filters select {
+		    width: 100%;
+		    min-width: 0;
+		    padding: 11px 12px;
+		    border: 1px solid #cbd5e1;
+		    border-radius: 7px;
+		    font-size: 13px;
+		    background: #ffffff;
+		}
+
+		/* Applicants table */
+		#section-recruitment #recruitmentTable {
+		    width: 100%;
+		    border-collapse: collapse;
+		    min-width: 950px;
+		}
+
+		#section-recruitment #recruitmentTable th {
+		    background: #f1f5f9;
+		    color: #475569;
+		    font-size: 12px;
+		    text-align: left;
+		    padding: 14px;
+		    white-space: nowrap;
+		}
+
+		#section-recruitment #recruitmentTable td {
+		    padding: 14px;
+		    border-bottom: 1px solid #e2e8f0;
+		    font-size: 13px;
+		    vertical-align: middle;
+		}
+
+		#section-recruitment #recruitmentTable tbody tr:hover {
+		    background: #f8fafc;
+		}
+
+		/* Resume link */
+		#section-recruitment .resume-link {
+		    display: inline-block;
+		    padding: 8px 12px;
+		    border-radius: 7px;
+		    background: #eff6ff;
+		    color: #1d4ed8;
+		    text-decoration: none;
+		    font-weight: 600;
+		}
+
+		#section-recruitment .resume-link:hover {
+		    background: #dbeafe;
+		}
+
+		/* Application status */
+		#section-recruitment .recruitment-status {
+		    display: inline-block;
+		    padding: 6px 10px;
+		    border-radius: 20px;
+		    background: #dbeafe;
+		    color: #1d4ed8;
+		    font-size: 11px;
+		    font-weight: 700;
+		    white-space: nowrap;
+		}
+
+		/* Status update form */
+		#section-recruitment .recruitment-action {
+		    display: flex;
+		    align-items: center;
+		    gap: 8px;
+		}
+
+		#section-recruitment .recruitment-action select {
+		    padding: 8px;
+		    border: 1px solid #cbd5e1;
+		    border-radius: 6px;
+		    max-width: 160px;
+		}
+
+		/* =========================================
+		   TABLET
+		========================================= */
+		@media (max-width: 1000px) {
+		    #section-recruitment .recruitment-stats,
+		    #recruitmentSummaryCards {
+		        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		    }
+
+		    #section-recruitment .recruitment-filters {
+		        grid-template-columns: repeat(2, minmax(0, 1fr));
+		    }
+		}
+
+		/* =========================================
+		   MOBILE
+		========================================= */
+		@media (max-width: 550px) {
+		    #section-recruitment .recruitment-stats,
+		    #recruitmentSummaryCards,
+		    #section-recruitment .recruitment-filters {
+		        grid-template-columns: 1fr !important;
+		    }
+		}
+		</style>
+		</head>
+
+
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <span>👥</span>
+        <span>PeopleSync</span>
+    </div>
+
+    <ul class="nav-menu">
+
+        <li class="nav-item">
+            <a href="#section-overview"
+               class="nav-link active"
+               data-section="overview"
+               onclick="showSection('overview', this); return false;">
+                <span>📊</span>
+                <span>Admin Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:if="${isAdmin}">
+            <a href="#section-employees"
+               class="nav-link"
+               data-section="employees"
+               onclick="showSection('employees', this); return false;">
+                <span>👥</span>
+                <span>All Employees</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="#section-attendance"
+               class="nav-link"
+               data-section="attendance"
+               onclick="showSection('attendance', this); return false;">
+                <span>📅</span>
+                <span>Attendance</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="#section-leaves"
+               class="nav-link"
+               data-section="leaves"
+               onclick="showSection('leaves', this); return false;">
+
+                <span>📝</span>
+
+                <span th:if="${isAdmin}">Leave Approvals</span>
+
+                <span th:unless="${isAdmin}">My Leaves</span>
+            </a>
+        </li>
+
+        <li class="nav-item"
+            th:if="${isHR or employee.designation.name() == 'MANAGER'
+                    or employee.designation.name() == 'EMPLOYEE'}">
+
+            <a href="#section-payroll"
+               class="nav-link"
+               data-section="payroll"
+               onclick="showSection('payroll', this); return false;">
+
+                <span>💳</span>
+
+                <span>Payroll</span>
+            </a>
+        </li>
+
+		<!-- PROJECTS MENU: HR, MANAGER AND EMPLOYEE -->
+		<li class="nav-item"
+		    th:if="${isHR or (employee.designation != null and
+		           (employee.designation.name() == 'MANAGER'
+		            or employee.designation.name() == 'EMPLOYEE'))}">
+
+		    <a href="#section-projects"
+		       class="nav-link"
+		       data-section="projects"
+		       onclick="showSection('projects', this); return false;">
+
+		        <span>📁</span>
+		        <span>Projects</span>
+
+		    </a>
+		</li>
+
+		<li class="nav-item" th:if="${isAdmin}">
+		    <a th:href="@{/job-openings}" class="nav-link">
+		        <span>💼</span>
+		        <span>Job Openings</span>
+		    </a>
+		</li>
+		
+		
+		<li class="nav-item" th:if="${isHR}">
+		    <a href="#section-recruitment"
+		       class="nav-link"
+		       data-section="recruitment"
+		       onclick="showSection('recruitment', this); return false;">
+		        <span>📋</span>
+		        <span>Recruitment</span>
+		    </a>
+		</li>
+
+		<li class="nav-item" th:if="${isHR}">
+		    <a href="#section-candidates"
+		       class="nav-link"
+		       data-section="candidates"
+		       onclick="showSection('candidates', this); return false;">
+
+		        <span>🎯</span>
+		        <span>Candidates</span>
+
+		    </a>
+		</li>
+    </ul>
+</aside>
+
+
+<!-- MAIN WRAPPER -->
+
+<div class="main-wrapper">
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="topbar-title">
+            PeopleSync HRMS • Portal
+        </div>
+
+        <div class="user-profile">
+
+            <div class="avatar" th:text="${userInitial}">TB</div>
+
+            <div class="user-meta">
+                <h4 th:text="${employee.firstName + ' ' + employee.lastName}">
+                    User Name
+                </h4>
+
+                <p th:text="${role}">HR</p>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+
+        </div>
+    </header>
+
+
+    <main class="content">
+
+        <!-- ALERT MESSAGES -->
+
+        <div class="alert alert-success"
+             th:if="${successMessage}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="alert alert-warning"
+             th:if="${warningMessage}"
+             th:text="${warningMessage}">
+        </div>
+
+        <div class="alert alert-danger"
+             th:if="${errorMessage}"
+             th:text="${errorMessage}">
+        </div>
+
+
+        <!-- PROFILE SUMMARY -->
+
+        <div class="profile-summary-card">
+
+            <div class="summary-avatar" th:text="${userInitial}">TB</div>
+
+            <div class="summary-details">
+
+                <div class="detail-item">
+                    <h6>EMPLOYEE CODE</h6>
+                    <p th:text="${employee.empCode ?: 'Not assigned'}">HR-001</p>
+                </div>
+
+                <div class="detail-item">
+                    <h6>DESIGNATION</h6>
+                    <p th:text="${employee.designation}">HR</p>
+                </div>
+
+                <div class="detail-item">
+                    <h6>DEPARTMENT</h6>
+                    <p th:text="${employee.department ?: 'General'}">IT</p>
+                </div>
+
+                <div class="detail-item">
+                    <h6>STATUS</h6>
+                    <p th:text="${employee.status}">ACTIVE</p>
+                </div>
+
+                <div class="detail-item">
+                    <h6>LEAVE BALANCE</h6>
+                    <p th:text="${leaveBalance + ' Days'}">12 Days</p>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- CLOCK WIDGET -->
+
+        <div class="keka-punch-widget">
+
+            <div class="punch-time-display">
+                <h2 id="liveClock">--:--:--</h2>
+
+                <p>
+                    Shift: 09:00 AM - 06:00 PM •
+                    <span th:text="${todayDate}">2026-11-10</span>
+                </p>
+            </div>
+
+            <div>
+
+                <div th:if="${todayAttendance == null}">
+                    <form th:action="@{/attendance/clock-in}" method="post">
+                        <button type="submit" class="btn-punch-in">
+                            ⏱ Web Clock-In
+                        </button>
+                    </form>
+                </div>
+
+                <div th:if="${todayAttendance != null
+                             and todayAttendance.checkOutTime == null}">
+
+                    <p style="margin-bottom: 10px;">
+                        Punch In:
+                        <strong th:text="${todayAttendance.checkInTime}">09:15</strong>
+                    </p>
+
+                    <form th:action="@{/attendance/clock-out}" method="post">
+                        <button type="submit" class="btn-punch-out">
+                            ⏱ Web Clock-Out
+                        </button>
+                    </form>
+
+                </div>
+
+                <div th:if="${todayAttendance != null
+                             and todayAttendance.checkOutTime != null}">
+
+                    <span class="badge badge-present">
+                        ✓ Completed:
+                        <span th:text="${todayAttendance.totalHours}">8.5</span>
+                        Hours
+                    </span>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- SECTION 1: OVERVIEW -->
+
+        <section id="section-overview" class="dashboard-section">
+
+            <div class="stats-grid">
+
+                <div class="stat-card" th:if="${isAdmin}">
+                    <div class="stat-icon green">👥</div>
+                    <div class="stat-info">
+                        <h3 th:text="${activeEmployeeCount}">0</h3>
+                        <p>Active Staff</p>
+                    </div>
+                </div>
+				
+				<!-- REGISTERED CANDIDATES COUNT -->
+				<div class="stat-card" th:if="${isHR}">
+				    <div class="stat-icon blue">🎯</div>
+
+				    <div class="stat-info">
+				        <h3 th:text="${registeredCandidateCount}">0</h3>
+				        <p>Registered Candidates</p>
+				    </div>
+				</div>
+
+                <div class="stat-card" th:if="${isAdmin}">
+                    <div class="stat-icon yellow">⏳</div>
+                    <div class="stat-info">
+                        <h3 th:text="${#lists.size(pendingRequests)}">0</h3>
+                        <p>Pending Employee Requests</p>
+                    </div>
+                </div>
+
+                <div class="stat-card" th:if="${isAdmin}">
+                    <div class="stat-icon orange">📝</div>
+                    <div class="stat-info">
+                        <h3 th:text="${pendingLeaveCount}">0</h3>
+                        <p>Pending Leaves</p>
+                    </div>
+                </div>
+
+                <div class="stat-card" th:unless="${isAdmin}">
+                    <div class="stat-icon blue">📝</div>
+                    <div class="stat-info">
+                        <h3 th:text="${leaveBalance}">12</h3>
+                        <p>Available Leave Days</p>
+                    </div>
+                </div>
+
+                <div class="stat-card" th:if="${isAdmin}">
+                    <div class="stat-icon blue">💼</div>
+                    <div class="stat-info">
+       					<h3 th:text="${jobOpeningCount}">0</h3>
+                        <p>Job Openings</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- EMPLOYEE REGISTRATION APPROVALS -->
+
+            <div class="card" th:if="${isAdmin}">
+
+                <div class="card-header">
+                    <h2 class="card-title">⏳ Employee Registration Requests</h2>
+                </div>
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Requested Role</th>
+                        <th>Department</th>
+                        <th>Mobile</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="req : ${pendingRequests}">
+
+                        <td th:text="${req.firstName + ' ' + req.lastName}">Employee Name</td>
+                        <td th:text="${req.email}">email@example.com</td>
+
+                        <td>
+                            <span class="badge badge-pending" th:text="${req.designation}">
+                                EMPLOYEE
+                            </span>
+                        </td>
+
+                        <td th:text="${req.department ?: 'General'}">IT</td>
+                        <td th:text="${req.mobileNo ?: 'N/A'}">9999999999</td>
+
+                        <td>
+
+                            <form th:action="@{'/admin/account/approve/' + ${req.id}}"
+                                  method="post"
+                                  style="display:inline;">
+
+                                <button type="submit" class="btn-approve">Accept</button>
+                            </form>
+
+                            <form th:action="@{'/admin/account/reject/' + ${req.id}}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Reject this registration?');">
+
+                                <button type="submit" class="btn-delete">Reject</button>
+                            </form>
+
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(pendingRequests)}">
+                        <td colspan="6" class="empty-message">
+                            No pending employee registration requests.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 2: EMPLOYEES -->
+
+        <section id="section-employees"
+                 class="dashboard-section"
+                 style="display:none;"
+                 th:if="${isHR}">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h2 class="card-title">Employee Directory</h2>
+
+                    <button class="btn-primary" onclick="openAddModal()">
+                        + Add New Employee
+                    </button>
+                </div>
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Basic Salary</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="emp : ${employeeDirectory}">
+
+                        <td th:text="${emp.empCode}">EMP-001</td>
+
+                        <td th:text="${emp.firstName + ' ' + emp.lastName}">
+                            Employee
+                        </td>
+
+                        <td th:text="${emp.email}">employee@example.com</td>
+
+                        <td th:text="${emp.designation}">EMPLOYEE</td>
+
+                        <td th:text="${emp.department ?: 'General'}">IT</td>
+
+                        <td>
+                            ₹<span th:text="${#numbers.formatDecimal(emp.basicSalary, 1, 2)}">
+                                25000.00
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${emp.status == 'ACTIVE'}
+                                      ? ' badge-present' : ' badge-pending'"
+                                  th:text="${emp.status}">
+                                ACTIVE
+                            </span>
+                        </td>
+
+                        <td>
+
+							
+							<button type="button"
+							        class="btn-edit"
+							        th:attr="
+							            data-id=${emp.id},
+							            data-first-name=${emp.firstName},
+							            data-last-name=${emp.lastName},
+							            data-email=${emp.email},
+							            data-designation=${emp.designation},
+							            data-department=${emp.department},
+							            data-mobile=${emp.mobileNo},
+							            data-salary=${emp.basicSalary},
+							            data-status=${emp.status},
+							            data-account-holder=${emp.accountHolderName},
+							            data-bank-name=${emp.bankName},
+							            data-bank-account=${emp.bankAccount},
+							            data-ifsc=${emp.ifscCode}"
+							        onclick="editEmployee(this)">
+							    Edit
+							</button>
+
+
+                            <form th:if="${emp.status == 'ACTIVE'}"
+                                  th:action="@{'/admin/employee/delete/' + ${emp.id}}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Deactivate this employee?');">
+
+                                <button type="submit" class="btn-delete">
+                                    Deactivate
+                                </button>
+                            </form>
+
+                            <form th:if="${emp.status != 'ACTIVE'}"
+                                  th:action="@{'/admin/employee/activate/' + ${emp.id}}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Activate this employee?');">
+
+                                <button type="submit" class="btn-approve">
+                                    Activate
+                                </button>
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${employeeDirectory == null or #lists.isEmpty(employeeDirectory)}">
+                        <td colspan="8" class="empty-message">
+                            No employees found.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 3: ATTENDANCE -->
+
+        <section id="section-attendance"
+                 class="dashboard-section"
+                 style="display:none;">
+
+            <!-- HR / MANAGER ATTENDANCE STATISTICS -->
+
+            <div class="stats-grid" th:if="${isAdmin}">
+
+                <div class="stat-card">
+                    <div class="stat-icon green">🟢</div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalPresentToday}">0</h3>
+                        <p>Present Today</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon yellow">🟡</div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalLateToday}">0</h3>
+                        <p>Late Arrivals</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">🟠</div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalHalfDayToday}">0</h3>
+                        <p>Half Day</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">⏱</div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalInProgressToday}">0</h3>
+                        <p>In Progress</p>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- HR / MANAGER: COMPANY ATTENDANCE -->
+
+            <div class="card" th:if="${isAdmin}">
+
+                <div class="card-header">
+                    <h2 class="card-title">
+                        Company Attendance -
+                        <span th:text="${todayDate}"></span>
+                    </h2>
+                </div>
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Name</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Total Hours</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="att : ${companyAttendance}">
+
+                        <td th:text="${att.employee.empCode}">EMP-001</td>
+
+                        <td th:text="${att.employee.firstName + ' ' + att.employee.lastName}">
+                            Employee
+                        </td>
+
+                        <td th:text="${att.checkInTime}">09:00</td>
+
+                        <td th:text="${att.checkOutTime ?: '--'}">--</td>
+
+                        <td th:text="${att.totalHours != null ? att.totalHours + ' hrs' : 'Working'}">
+                            Working
+                        </td>
+
+                        <td>
+                            <span class="badge badge-progress" th:text="${att.status}">
+                                IN_PROGRESS
+                            </span>
+                        </td>
+
+                        <td th:text="${att.notes ?: '-'}">-</td>
+
+                    </tr>
+
+                    <tr th:if="${companyAttendance == null or #lists.isEmpty(companyAttendance)}">
+                        <td colspan="7" class="empty-message">
+                            No attendance records found for today.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+
+            <!-- EMPLOYEE: MY COMPLETE ATTENDANCE HISTORY -->
+
+            <div class="card" th:unless="${isAdmin}">
+
+                <div class="card-header">
+                    <h2 class="card-title">My Attendance History</h2>
+                </div>
+
+                <p class="section-description" style="margin-bottom: 20px;">
+                    Your attendance can be recorded using the Clock-In and
+                    Clock-Out buttons above. Below is your complete attendance history.
+                </p>
+
+                <table>
+
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Total Hours</th>
+                        <th>Status</th>
+                        <th>Late Mark</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="att : ${myAttendance}">
+
+                        <td th:text="${att.date}">2026-11-10</td>
+
+                        <td th:text="${att.checkInTime != null ? att.checkInTime : '--'}">
+                            09:00
+                        </td>
+
+                        <td th:text="${att.checkOutTime != null ? att.checkOutTime : '--'}">
+                            18:00
+                        </td>
+
+                        <td th:text="${att.totalHours != null ? att.totalHours + ' hrs' : 'Working'}">
+                            8 hrs
+                        </td>
+
+                        <td>
+                            <span class="badge badge-progress" th:text="${att.status}">
+                                PRESENT
+                            </span>
+                        </td>
+
+                        <td th:text="${att.lateMark == true ? 'Yes' : 'No'}">No</td>
+
+                        <td th:text="${att.notes != null and !att.notes.isEmpty() ? att.notes : '-'}">
+                            -
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${myAttendance == null or #lists.isEmpty(myAttendance)}">
+                        <td colspan="7" class="empty-message">
+                            No attendance records found.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+
+            <!-- HR / MANAGER: MANUAL ATTENDANCE UPDATE -->
+
+            <div class="card" th:if="${isAdmin}">
+
+                <h2 class="card-title">Manual Attendance Update</h2>
+
+                <form th:action="@{/admin/attendance/override}" method="post">
+
+                    <div class="form-group">
+                        <label>Employee</label>
+
+                        <select name="empId" required>
+                            <option value="">Select Employee</option>
+
+                            <option th:each="emp : ${activeEmployees}"
+                                    th:value="${emp.id}"
+                                    th:text="${emp.firstName + ' ' + emp.lastName}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Check In</label>
+                        <input type="time" name="checkIn">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Check Out</label>
+                        <input type="time" name="checkOut">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+
+                        <select name="status" required>
+                            <option value="PRESENT">PRESENT</option>
+                            <option value="HALF_DAY">HALF_DAY</option>
+                            <option value="ABSENT">ABSENT</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <input type="text" name="notes">
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        Update Attendance
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 4: LEAVES -->
+
+        <section id="section-leaves"
+                 class="dashboard-section"
+                 style="display:none;">
+
+            <!-- EMPLOYEE: APPLY FOR LEAVE -->
+
+            <div th:if="${employee.designation.name() == 'EMPLOYEE'}">
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">📝 Apply for Leave</h2>
+                    </div>
+
+                    <div class="leave-balance-box">
+                        Available Leave Balance:
+                        <span th:text="${leaveBalance}">12</span> Days
+                    </div>
+
+                    <p class="section-description" style="margin-bottom:20px;">
+                        Submit your leave request here. Your request will be sent
+                        to HR or your Manager for approval.
+                    </p>
+
+                    <form th:action="@{/employee/leave/apply}" method="post">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="leaveType">Leave Type</label>
+
+                                <select id="leaveType" name="leaveType" required>
+                                    <option value="">Select Leave Type</option>
+                                    <option value="SICK">Sick Leave</option>
+                                    <option value="CASUAL">Casual Leave</option>
+                                    <option value="ANNUAL">Annual Leave</option>
+                                    <option value="EMERGENCY">Emergency Leave</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fromDate">From Date</label>
+                                <input type="date" id="fromDate" name="fromDate" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="toDate">To Date</label>
+                                <input type="date" id="toDate" name="toDate" required>
+                            </div>
+
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reason">Reason for Leave</label>
+
+                            <textarea id="reason"
+                                      name="reason"
+                                      maxlength="500"
+                                      placeholder="Explain why you need leave..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button type="reset" class="btn-secondary">Clear</button>
+
+                            <button type="submit"
+                                    class="btn-primary"
+                                    th:disabled="${leaveBalance == null or leaveBalance <= 0}">
+                                Submit Leave Request
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- EMPLOYEE: MY LEAVE REQUESTS -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">My Leave Requests</h2>
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Leave Type</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Total Days</th>
+                            <th>Reason</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Remarks</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="leave : ${myLeaveRequests}">
+
+                            <td th:text="${leave.leaveType}">CASUAL</td>
+                            <td th:text="${leave.fromDate}">2026-11-10</td>
+                            <td th:text="${leave.toDate}">2026-11-11</td>
+                            <td th:text="${leave.totalDays}">2</td>
+                            <td th:text="${leave.reason ?: '-'}">Personal</td>
+
+                            <td th:text="${leave.appliedOn != null ? #temporals.format(leave.appliedOn, 'dd-MM-yyyy') : '-'}">
+                                10-11-2026
+                            </td>
+
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${leave.status == 'APPROVED'} ? ' badge-present'
+                                      : (${leave.status == 'REJECTED'} ? ' badge-rejected' : ' badge-pending')"
+                                      th:text="${leave.status}">
+                                    PENDING
+                                </span>
+                            </td>
+
+                            <td th:text="${leave.reviewRemarks ?: '-'}">-</td>
+
+                        </tr>
+
+                        <tr th:if="${myLeaveRequests == null or #lists.isEmpty(myLeaveRequests)}">
+                            <td colspan="8" class="empty-message">
+                                You have not submitted any leave requests yet.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- HR / MANAGER: LEAVE APPROVALS -->
+
+            <div th:if="${isAdmin}">
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon yellow">⏳</div>
+
+                        <div class="stat-info">
+                            <h3 th:text="${pendingLeaveCount}">0</h3>
+                            <p>Pending Leave Requests</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- PENDING LEAVE APPROVALS -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">Pending Leave Approvals</h2>
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Employee Code</th>
+                            <th>Leave Type</th>
+                            <th>From Date</th>
+                            <th>To Date</th>
+                            <th>Total Days</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="leave : ${pendingLeaves}">
+
+                            <td th:text="${leave.employee.firstName + ' ' + leave.employee.lastName}">
+                                Employee
+                            </td>
+
+                            <td th:text="${leave.employee.empCode}">EMP-001</td>
+                            <td th:text="${leave.leaveType}">CASUAL</td>
+                            <td th:text="${leave.fromDate}">2026-11-10</td>
+                            <td th:text="${leave.toDate}">2026-11-11</td>
+                            <td th:text="${leave.totalDays}">2</td>
+                            <td th:text="${leave.reason ?: '-'}">Personal</td>
+
+                            <td>
+
+                                <form th:action="@{'/admin/leave/approve/' + ${leave.id}}"
+                                      method="post"
+                                      style="margin-bottom:8px;">
+
+                                    <input type="text"
+                                           name="remarks"
+                                           placeholder="Optional remarks"
+                                           style="padding:7px; width:150px; margin-bottom:5px;">
+
+                                    <button type="submit" class="btn-approve">Approve</button>
+                                </form>
+
+                                <form th:action="@{'/admin/leave/reject/' + ${leave.id}}"
+                                      method="post"
+                                      onsubmit="return confirm('Reject this leave request?');">
+
+                                    <input type="text"
+                                           name="remarks"
+                                           placeholder="Rejection reason"
+                                           style="padding:7px; width:150px; margin-bottom:5px;">
+
+                                    <button type="submit" class="btn-delete">Reject</button>
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${pendingLeaves == null or #lists.isEmpty(pendingLeaves)}">
+                            <td colspan="8" class="empty-message">
+                                No pending leave requests.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+
+                <!-- ALL LEAVE REQUESTS -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">All Leave Requests</h2>
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Employee Code</th>
+                            <th>Leave Type</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Reviewed By</th>
+                            <th>Review Remarks</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="leave : ${allLeaves}">
+
+                            <td th:text="${leave.employee.firstName + ' ' + leave.employee.lastName}">
+                                Employee
+                            </td>
+
+                            <td th:text="${leave.employee.empCode}">EMP-001</td>
+                            <td th:text="${leave.leaveType}">CASUAL</td>
+                            <td th:text="${leave.fromDate}">2026-11-10</td>
+                            <td th:text="${leave.toDate}">2026-11-11</td>
+                            <td th:text="${leave.totalDays}">2</td>
+
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${leave.status == 'APPROVED'} ? ' badge-present'
+                                      : (${leave.status == 'REJECTED'} ? ' badge-rejected' : ' badge-pending')"
+                                      th:text="${leave.status}">
+                                    PENDING
+                                </span>
+                            </td>
+
+                            <td th:text="${leave.reviewedBy ?: '-'}">-</td>
+                            <td th:text="${leave.reviewRemarks ?: '-'}">-</td>
+
+                        </tr>
+
+                        <tr th:if="${allLeaves == null or #lists.isEmpty(allLeaves)}">
+                            <td colspan="9" class="empty-message">
+                                No leave records found.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECTION 5: PAYROLL -->
+
+        <section id="section-payroll"
+                 class="dashboard-section"
+                 style="display:none;"
+                 th:if="${isHR or employee.designation.name() == 'MANAGER'
+                         or employee.designation.name() == 'EMPLOYEE'}">
+
+            <!-- ================= HR PAYROLL MANAGEMENT ================= -->
+
+            <div th:if="${isHR}">
+
+                <div style="margin-bottom:25px;">
+                    <h2>💳 Payroll Management</h2>
+					
+					<!-- Payroll Summary Cards -->
+					<div class="stats-grid" style="
+					    display: grid;
+					    grid-template-columns: repeat(4, minmax(0, 1fr));
+					    gap: 15px;
+					    margin: 20px 0;
+					">
+
+					    <div class="stat-card">
+					        <h3>Total Payroll Records</h3>
+					        <h2 th:text="${totalPayrollRecords}">0</h2>
+					    </div>
+
+					    <div class="stat-card">
+					        <h3>Paid Payrolls</h3>
+					        <h2 th:text="${paidPayrollCount}">0</h2>
+					    </div>
+
+					    <div class="stat-card">
+					        <h3>Pending Payrolls</h3>
+					        <h2 th:text="${pendingPayrollCount}">0</h2>
+					    </div>
+
+					    <div class="stat-card">
+					        <h3>Total Net Pay</h3>
+					        <h2 th:text="${'₹' + #numbers.formatDecimal(totalNetPay, 1, 2)}">
+					            ₹0.00
+					        </h2>
+					    </div>
+
+					</div>
+
+                    <p class="section-description">
+                        Generate monthly payroll automatically, review salary calculations,
+                        update payment status and view employee payslips.
+                    </p>
+                </div>
+
+                <!-- PAYROLL MESSAGES -->
+
+                <div class="alert alert-success"
+                     th:if="${payrollSuccess}"
+                     th:text="${payrollSuccess}">
+                </div>
+
+                <div class="alert alert-danger"
+                     th:if="${payrollError}"
+                     th:text="${payrollError}">
+                </div>
+
+                <!-- AUTOMATIC PAYROLL GENERATION -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">Generate Monthly Payroll</h2>
+                    </div>
+
+                    <form th:action="@{/admin/payroll/generate}" method="post">
+
+                        <div class="form-group">
+                            <label for="salaryMonth">Select Salary Month</label>
+
+                            <input
+                                type="month"
+                                id="salaryMonth"
+                                name="salaryMonth"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Generate Monthly Payroll
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <!-- EMPLOYEE SALARY DETAILS -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">Active Employee Salary Details</h2>
+                    </div>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Monthly Basic Salary</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="emp : ${payrollEmployees}">
+
+                            <td th:text="${emp.empCode}">EMP-001</td>
+
+                            <td th:text="${emp.firstName + ' ' + emp.lastName}">
+                                Employee Name
+                            </td>
+
+                            <td th:text="${emp.department ?: 'General'}">
+                                IT
+                            </td>
+
+                            <td th:text="${emp.designation}">
+                                EMPLOYEE
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(emp.basicSalary, 1, 2)}">
+                                    25000.00
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${payrollEmployees == null or #lists.isEmpty(payrollEmployees)}">
+                            <td colspan="5" class="empty-message">
+                                No eligible active employees available for payroll.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <!-- ALL EMPLOYEE PAYROLL HISTORY -->
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">Generated Payroll Records</h2>
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Employee Name</th>
+							<th>Account Holder</th>
+							<th>Bank Name</th>
+							<th>Account Number</th>
+							<th>IFSC Code</th>
+                            <th>Salary Month</th>
+                            <th>Basic Salary</th>
+                            <th>LOP</th>
+                            <th>PF</th>
+                            <th>Tax</th>
+                            <th>Net Pay</th>
+                            <th>Generated Date</th>
+                            <th>Payment Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="payroll : ${allPayrolls}">
+
+                            <td th:text="${payroll.employee.empCode}">
+                                EMP-001
+                            </td>
+
+                            <td th:text="${payroll.employee.firstName + ' ' + payroll.employee.lastName}">
+                                Employee Name
+                            </td>
+							
+							<td th:text="${payroll.employee.accountHolderName != null
+							              ? payroll.employee.accountHolderName : '-'}">-</td>
+
+							<td th:text="${payroll.employee.bankName != null
+							              ? payroll.employee.bankName : '-'}">-</td>
+
+							<td th:text="${payroll.employee.bankAccount != null
+							              ? payroll.employee.bankAccount : '-'}">-</td>
+
+							<td th:text="${payroll.employee.ifscCode != null
+							              ? payroll.employee.ifscCode : '-'}">-</td>
+
+                            <td th:text="${payroll.salaryMonth}">
+                                2026-10
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.monthlyBasic, 1, 2)}">
+                                    25000.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.lopAmount, 1, 2)}">
+                                    0.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.pfAmount, 1, 2)}">
+                                    3000.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.taxAmount, 1, 2)}">
+                                    0.00
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    ₹<span th:text="${#numbers.formatDecimal(payroll.netPay, 1, 2)}">
+                                        22000.00
+                                    </span>
+                                </strong>
+                            </td>
+
+                            <td th:text="${payroll.generatedDate != null
+                                          ? #temporals.format(payroll.generatedDate, 'dd-MM-yyyy')
+                                          : '-'}">
+                                11-11-2026
+                            </td>
+
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${payroll.paymentStatus == 'PAID'}
+                                          ? ' badge-present' : ' badge-pending'"
+                                      th:text="${payroll.paymentStatus}">
+                                    GENERATED
+                                </span>
+                            </td>
+
+                            <td>
+
+								<!-- VIEW PAYSLIP IN BROWSER -->
+								<a th:href="@{/payroll/payslip/{id}/view(id=${payroll.id})}"
+								   target="_blank"
+								   class="btn-primary"
+								   style="display:inline-block; text-decoration:none; margin-bottom:6px;">
+								    👁 View
+								</a>
+
+								<!-- DOWNLOAD PDF -->
+								<a th:href="@{/payroll/payslip/{id}/pdf(id=${payroll.id})}"
+								   class="btn-secondary"
+								   style="display:inline-block; text-decoration:none; margin-bottom:6px;">
+								    📄 PDF
+								</a>
+
+                                <form th:if="${payroll.paymentStatus != 'PAID'}"
+                                      th:action="@{'/admin/payroll/mark-paid/' + ${payroll.id}}"
+                                      method="post"
+                                      onsubmit="return confirm('Mark this payroll as PAID?');">
+
+                                    <button type="submit" class="btn-approve">
+                                        Mark as Paid
+                                    </button>
+
+                                </form>
+
+                                <span th:if="${payroll.paymentStatus == 'PAID'}"
+                                      class="badge badge-present">
+                                    Payment Completed
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${allPayrolls == null or #lists.isEmpty(allPayrolls)}">
+                            <td colspan="15" class="empty-message">
+                                No payroll records generated yet.
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= MANAGER / EMPLOYEE PAYROLL ================= -->
+
+            <div th:if="${employee.designation.name() == 'MANAGER'
+                         or employee.designation.name() == 'EMPLOYEE'}">
+
+                <div style="margin-bottom:25px;">
+                    <h2>💳 My Payroll</h2>
+
+                    <p class="section-description">
+                        View your monthly salary details, deductions, payment status
+                        and download your payslip.
+                    </p>
+                </div>
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">My Salary Details</h2>
+                    </div>
+
+                    <div class="summary-details">
+
+                        <div class="detail-item">
+                            <h6>EMPLOYEE CODE</h6>
+                            <p th:text="${employee.empCode}">EMP-001</p>
+                        </div>
+
+                        <div class="detail-item">
+                            <h6>DESIGNATION</h6>
+                            <p th:text="${employee.designation}">EMPLOYEE</p>
+                        </div>
+
+                        <div class="detail-item">
+                            <h6>MONTHLY BASIC SALARY</h6>
+                            <p>
+                                ₹<span th:text="${#numbers.formatDecimal(employee.basicSalary, 1, 2)}">
+                                    25000.00
+                                </span>
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="card-header">
+                        <h2 class="card-title">My Payroll History</h2>
+                    </div>
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Salary Month</th>
+                            <th>Basic Salary</th>
+                            <th>LOP Deduction</th>
+                            <th>PF Deduction</th>
+                            <th>Tax Deduction</th>
+                            <th>Net Pay</th>
+                            <th>Payment Status</th>
+                            <th>Payslip</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="payroll : ${myPayrolls}">
+
+                            <td th:text="${payroll.salaryMonth}">
+                                2026-10
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.monthlyBasic, 1, 2)}">
+                                    25000.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.lopAmount, 1, 2)}">
+                                    0.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.pfAmount, 1, 2)}">
+                                    3000.00
+                                </span>
+                            </td>
+
+                            <td>
+                                ₹<span th:text="${#numbers.formatDecimal(payroll.taxAmount, 1, 2)}">
+                                    0.00
+                                </span>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    ₹<span th:text="${#numbers.formatDecimal(payroll.netPay, 1, 2)}">
+                                        22000.00
+                                    </span>
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${payroll.paymentStatus == 'PAID'}
+                                          ? ' badge-present' : ' badge-pending'"
+                                      th:text="${payroll.paymentStatus}">
+                                    GENERATED
+                                </span>
+                            </td>
+
+                            <td>
+								<a th:href="@{/payroll/payslip/{id}/view(id=${payroll.id})}"
+								   target="_blank"
+								   class="btn-primary"
+								   style="display:inline-block; text-decoration:none;">
+								    View Payslip
+								</a>
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${myPayrolls == null or #lists.isEmpty(myPayrolls)}">
+                            <td colspan="8" class="empty-message">
+                                No payroll records are available yet.
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+		
+		
+		<!-- SECTION 6: PROJECTS -->
+		<section id="section-projects"
+		         class="dashboard-section"
+		         style="display:none;"
+		         th:if="${isHR or (employee.designation != null and
+		                 (employee.designation.name() == 'MANAGER'
+		                  or employee.designation.name() == 'EMPLOYEE'))}">
+
+		    <div class="card">
+
+		        <!-- ================= HR PROJECT MANAGEMENT ================= -->
+		        <div th:if="${isHR}">
+
+		            <div style="display:flex; justify-content:space-between;
+		                        align-items:center; flex-wrap:wrap; gap:15px;">
+
+		                <div>
+		                    <h2 class="card-title">Projects Management</h2>
+		                    <p class="section-description">
+		                        Create, manage and monitor company projects.
+		                    </p>
+		                </div>
+
+		                <a th:href="@{/admin/projects/new}"
+		                   class="btn btn-primary">
+		                    + Create Project
+		                </a>
+		            </div>
+
+		            <div th:if="${successMessage}"
+		                 class="alert alert-success"
+		                 th:text="${successMessage}">
+		            </div>
+
+		            <div th:if="${errorMessage}"
+		                 class="alert alert-danger"
+		                 th:text="${errorMessage}">
+		            </div>
+
+		            <div style="overflow-x:auto; margin-top:20px;">
+
+		                <table style="width:100%; border-collapse:collapse;">
+
+		                    <thead>
+		                        <tr>
+		                            <th>Project ID</th>
+		                            <th>Project Name</th>
+		                            <th>Start Date</th>
+		                            <th>End Date</th>
+		                            <th>Status</th>
+		                            <th>Action</th>
+		                        </tr>
+		                    </thead>
+
+		                    <tbody>
+
+		                        <tr th:each="project : ${projects}">
+		                            <td th:text="${project.id}"></td>
+		                            <td th:text="${project.projectName}"></td>
+		                            <td th:text="${project.startDate}"></td>
+
+		                            <td th:text="${project.endDate != null
+		                                          ? project.endDate : 'Not set'}">
+		                            </td>
+
+		                            <td th:text="${project.status}"></td>
+
+		                            <td>
+		                                <a th:href="@{/admin/projects/{id}(id=${project.id})}"
+		                                   class="btn btn-primary">
+		                                    View
+		                                </a>
+		                            </td>
+		                        </tr>
+
+		                        <tr th:if="${#lists.isEmpty(projects)}">
+		                            <td colspan="6"
+		                                style="text-align:center; padding:25px;">
+		                                No projects found. Create your first project.
+		                            </td>
+		                        </tr>
+
+		                    </tbody>
+		                </table>
+		            </div>
+		        </div>
+
+
+		        <!-- ================= MANAGER PROJECT VIEW ================= -->
+		        <div th:if="${employee.designation != null and
+		                    employee.designation.name() == 'MANAGER'}">
+
+		            <h2 class="card-title">My Managed Projects</h2>
+
+		            <p class="section-description">
+		                View projects assigned to you and monitor your team's tasks.
+		            </p>
+
+		            <div style="overflow-x:auto; margin-top:20px;">
+
+		                <table style="width:100%; border-collapse:collapse;">
+
+		                    <thead>
+		                        <tr>
+		                            <th>Project ID</th>
+		                            <th>Project Name</th>
+		                            <th>Start Date</th>
+		                            <th>End Date</th>
+		                            <th>Status</th>
+		                        </tr>
+		                    </thead>
+
+		                    <tbody>
+
+		                        <tr th:each="project : ${projects}">
+		                            <td th:text="${project.id}"></td>
+		                            <td th:text="${project.projectName}"></td>
+		                            <td th:text="${project.startDate}"></td>
+
+		                            <td th:text="${project.endDate != null
+		                                          ? project.endDate : 'Not set'}">
+		                            </td>
+
+		                            <td th:text="${project.status}"></td>
+		                        </tr>
+
+		                        <tr th:if="${#lists.isEmpty(projects)}">
+		                            <td colspan="5"
+		                                style="text-align:center; padding:25px;">
+		                                No projects have been assigned to you yet.
+		                            </td>
+		                        </tr>
+
+		                    </tbody>
+		                </table>
+		            </div>
+
+		            <h3 style="margin-top:30px;">Team Project Tasks</h3>
+
+		            <div style="overflow-x:auto;">
+
+		                <table style="width:100%; border-collapse:collapse;">
+
+		                    <thead>
+		                        <tr>
+		                            <th>Task Name</th>
+		                            <th>Description</th>
+		                            <th>Assigned To</th>
+		                            <th>Start Date</th>
+		                            <th>Due Date</th>
+		                            <th>Priority</th>
+		                            <th>Status</th>
+		                        </tr>
+		                    </thead>
+
+		                    <tbody>
+
+		                        <tr th:each="task : ${managerTasks}">
+		                            <td th:text="${task.taskName}"></td>
+
+		                            <td th:text="${task.description != null
+		                                          ? task.description : 'No description'}">
+		                            </td>
+
+		                            <td th:text="${task.assignedTo != null
+		                                          ? task.assignedTo.firstName + ' ' + task.assignedTo.lastName
+		                                          : 'Not assigned'}">
+		                            </td>
+
+		                            <td th:text="${task.startDate != null
+		                                          ? task.startDate : '-'}">
+		                            </td>
+
+		                            <td th:text="${task.dueDate != null
+		                                          ? task.dueDate : '-'}">
+		                            </td>
+
+		                            <td th:text="${task.priority}"></td>
+		                            <td th:text="${task.status}"></td>
+		                        </tr>
+
+		                        <tr th:if="${#lists.isEmpty(managerTasks)}">
+		                            <td colspan="7"
+		                                style="text-align:center; padding:25px;">
+		                                No team tasks available.
+		                            </td>
+		                        </tr>
+
+		                    </tbody>
+		                </table>
+		            </div>
+		        </div>
+
+
+		        <!-- ================= EMPLOYEE PROJECT VIEW ================= -->
+		        <div th:if="${employee.designation != null and
+		                    employee.designation.name() == 'EMPLOYEE'}">
+
+		            <h2 class="card-title">My Projects</h2>
+
+		            <p class="section-description">
+		                View projects assigned to you.
+		            </p>
+
+		            <div style="overflow-x:auto; margin-top:20px;">
+
+		                <table style="width:100%; border-collapse:collapse;">
+
+		                    <thead>
+		                        <tr>
+		                            <th>Project ID</th>
+		                            <th>Project Name</th>
+		                            <th>Description</th>
+		                            <th>Start Date</th>
+		                            <th>End Date</th>
+		                            <th>Update Status</th>
+		                        </tr>
+		                    </thead>
+
+		                    <tbody>
+
+		                        <tr th:each="assignment : ${myProjectAssignments}">
+
+		                            <td th:text="${assignment.project.id}"></td>
+
+		                            <td th:text="${assignment.project.projectName}"></td>
+
+		                            <td th:text="${assignment.project.description}"></td>
+
+		                            <td th:text="${assignment.project.startDate}"></td>
+
+		                            <td th:text="${assignment.project.endDate != null
+		                                          ? assignment.project.endDate : 'Not set'}">
+		                            </td>
+
+		                            <td th:text="${assignment.project.status}"></td>
+
+		                        </tr>
+
+		                        <tr th:if="${#lists.isEmpty(myProjectAssignments)}">
+		                            <td colspan="6"
+		                                style="text-align:center; padding:25px;">
+		                                You have not been assigned to any projects yet.
+		                            </td>
+		                        </tr>
+
+		                    </tbody>
+		                </table>
+		            </div>
+
+
+		            <h3 style="margin-top:30px;">My Tasks</h3>
+
+		            <div style="overflow-x:auto;">
+
+		                <table style="width:100%; border-collapse:collapse;">
+
+		                    <thead>
+		                        <tr>
+		                            <th>Task Name</th>
+		                            <th>Description</th>
+		                            <th>Start Date</th>
+		                            <th>Due Date</th>
+		                            <th>Priority</th>
+		                            <th>Status</th>
+		                        </tr>
+		                    </thead>
+
+		                    <tbody>
+
+		                        <tr th:each="task : ${myProjectTasks}">
+
+		                            <td th:text="${task.taskName}"></td>
+
+		                            <td th:text="${task.description != null
+		                                          ? task.description : 'No description'}">
+		                            </td>
+
+		                            <td th:text="${task.startDate != null
+		                                          ? task.startDate : '-'}">
+		                            </td>
+
+		                            <td th:text="${task.dueDate != null
+		                                          ? task.dueDate : '-'}">
+		                            </td>
+
+		                            <td th:text="${task.priority}"></td>
+
+									
+									<td>
+									    <form th:action="@{/employee/tasks/update-status/{taskId}(taskId=${task.id})}"
+									          method="post"
+									          style="display:flex; gap:8px; align-items:center;">
+
+									        <select name="status"
+									                required
+									                style="padding:8px; border:1px solid #e2e8f0;
+									                       border-radius:6px;">
+
+									            <option value="TODO"
+									                    th:selected="${task.status == 'TODO'}">
+									                TODO
+									            </option>
+
+									            <option value="IN_PROGRESS"
+									                    th:selected="${task.status == 'IN_PROGRESS'}">
+									                IN_PROGRESS
+									            </option>
+
+									            <option value="COMPLETED"
+									                    th:selected="${task.status == 'COMPLETED'}">
+									                COMPLETED
+									            </option>
+
+									        </select>
+
+									        <button type="submit" class="btn-primary">
+									            Update
+									        </button>
+
+									    </form>
+									</td>
+
+
+		                        </tr>
+
+		                        <tr th:if="${#lists.isEmpty(myProjectTasks)}">
+		                            <td colspan="6"
+		                                style="text-align:center; padding:25px;">
+		                                No tasks have been assigned to you yet.
+		                            </td>
+		                        </tr>
+
+		                    </tbody>
+		                </table>
+		            </div>
+
+		        </div>
+
+		    </div>
+		</section>
+
+		
+
+
+
+        <!-- SECTION 7: JOB OPENINGS -->
+
+        <section id="section-jobs"
+                 class="dashboard-section"
+                 style="display:none;"
+                 th:if="${isAdmin}">
+
+            <div class="card">
+
+                <h2 class="card-title">Job Openings</h2>
+
+                <p class="section-description">
+                    This section will display available jobs, job descriptions,
+                    required skills and application details.
+                </p>
+
+                <p class="empty-message">
+                    Job opening database integration is not connected yet.
+                </p>
+
+            </div>
+
+        </section>
+		
+		
+		<!-- SECTION 8: RECRUITMENT -->
+
+		<section id="section-recruitment"
+		         class="dashboard-section"
+		         style="display:none;"
+		         th:if="${isHR}">
+
+		    <div style="margin-bottom:22px;">
+		        <h2>📋 Recruitment Dashboard</h2>
+		        <p class="section-description">
+		            Search, review and manage candidates who have applied
+		            for PeopleSync job openings.
+		        </p>
+		    </div>
+
+			
+			
+			<!-- RECRUITMENT SUMMARY CARDS -->
+
+			<div id="recruitmentSummaryCards">
+
+			    <div class="recruitment-summary-card">
+			        <div class="recruitment-icon icon-blue">👥</div>
+			        <div class="recruitment-card-info">
+			            <h3 th:text="${totalApplicants}">0</h3>
+			            <p>Total Applicants</p>
+			        </div>
+			    </div>
+
+			    <div class="recruitment-summary-card">
+			        <div class="recruitment-icon icon-purple">🔄</div>
+			        <div class="recruitment-card-info">
+			            <h3 th:text="${inProcessCount}">0</h3>
+			            <p>In Process</p>
+			        </div>
+			    </div>
+
+			    <div class="recruitment-summary-card">
+			        <div class="recruitment-icon icon-yellow">⏳</div>
+			        <div class="recruitment-card-info">
+			            <h3 th:text="${interviewScheduledCount}">0</h3>
+			            <p>Interviews Scheduled</p>
+			        </div>
+			    </div>
+
+			    <div class="recruitment-summary-card">
+			        <div class="recruitment-icon icon-green">📋</div>
+			        <div class="recruitment-card-info">
+			            <h3 th:text="${selectedCount}">0</h3>
+			            <p>Selected Candidates</p>
+			        </div>
+			    </div>
+
+			</div>
+
+
+		    <!-- SEARCH AND FILTERS -->
+
+		    <div class="recruitment-filters">
+
+		        <input type="text"
+		               id="applicantSearch"
+		               placeholder="Search by candidate name, email or college..."
+		               oninput="filterRecruitmentApplications()">
+
+		        <select id="jobFilter"
+		                onchange="filterRecruitmentApplications()">
+
+		            <option value="">All Job Openings</option>
+
+		            <option th:each="job : ${recruitmentJobs}"
+		                    th:value="${job.id}"
+		                    th:text="${job.jobTitle}">
+		                Java Developer
+		            </option>
+
+		        </select>
+
+		        <select id="statusFilter"
+		                onchange="filterRecruitmentApplications()">
+
+		            <option value="">All Statuses</option>
+		            <option value="APPLIED">Applied</option>
+		            <option value="SHORTLISTED">Shortlisted</option>
+		            <option value="INTERVIEW SCHEDULED">Interview Scheduled</option>
+		            <option value="SELECTED">Selected</option>
+		            <option value="REJECTED">Rejected</option>
+
+		        </select>
+
+		        <button type="button"
+		                class="btn-secondary"
+		                onclick="resetRecruitmentFilters()">
+		            Reset
+		        </button>
+
+		    </div>
+
+		    <!-- JOB APPLICANTS LIST -->
+
+		    <div class="card">
+
+		        <div class="card-header">
+		            <div>
+		                <h2 class="card-title">Job Applicants List</h2>
+		                <p class="section-description">
+		                    Review candidate information, education, resumes
+		                    and application status.
+		                </p>
+		            </div>
+		        </div>
+
+		        <div style="overflow-x:auto;">
+
+		            <table id="recruitmentTable">
+
+		                <thead>
+		                <tr>
+		                    <th>Applicant</th>
+		                    <th>Applied Role</th>
+		                    <th>Education & CGPA</th>
+		                    <th>Resume</th>
+		                    <th>Status</th>
+		                    <th>Applied Date</th>
+		                    <th>Actions</th>
+		                </tr>
+		                </thead>
+
+		                <tbody>
+
+		                <tr th:each="appRecord : ${jobApplications}"
+		                    class="recruitment-row"
+		                    th:attr="data-search=${(appRecord.applicantName ?: '') + ' ' + (appRecord.email ?: '') + ' ' + (appRecord.collegeName ?: '')},
+		                             data-job=${appRecord.jobOpening.id},
+		                             data-status=${appRecord.status}">
+
+		                    <!-- APPLICANT -->
+
+		                    <td>
+		                        <strong th:text="${appRecord.applicantName}">
+		                            Candidate Name
+		                        </strong>
+
+		                        <br>
+
+		                        <small th:text="${appRecord.email}">
+		                            candidate@gmail.com
+		                        </small>
+
+		                        <br>
+
+		                        <small th:text="${appRecord.mobileNo}">
+		                            9876543210
+		                        </small>
+		                    </td>
+
+		                    <!-- APPLIED ROLE -->
+
+		                    <td>
+		                        <strong th:text="${appRecord.jobOpening.jobTitle}">
+		                            Job Title
+		                        </strong>
+		                    </td>
+
+		                    <!-- EDUCATION -->
+
+		                    <td>
+		                        <span th:text="${appRecord.collegeName}">
+		                            College Name
+		                        </span>
+
+		                        <br>
+
+		                        <small th:text="${appRecord.qualification}">
+		                            B.Tech
+		                        </small>
+
+		                        <br>
+
+		                        <strong>
+		                            CGPA:
+		                            <span th:text="${appRecord.cgpa}">8.50</span>
+		                        </strong>
+		                    </td>
+
+		                    <!-- RESUME -->
+
+							
+							<td>
+							    <a th:if="${appRecord.resumePath != null
+							               and !#strings.isEmpty(appRecord.resumePath)}"
+							       th:href="@{/admin/job-applicants/{id}/resume(id=${appRecord.id})}"
+							       target="_blank"
+							       class="resume-link">
+							        📄 View Resume
+							    </a>
+
+							    <span th:unless="${appRecord.resumePath != null
+							                      and !#strings.isEmpty(appRecord.resumePath)}">
+							        Not uploaded
+							    </span>
+							</td>
+
+
+		                    <!-- STATUS -->
+
+		                    <td>
+		                        <span class="recruitment-status"
+		                              th:text="${appRecord.status}">
+		                            APPLIED
+		                        </span>
+		                    </td>
+
+		                    <!-- APPLIED DATE -->
+
+		                    <td th:text="${appRecord.appliedDate}">
+		                        2026-11-13
+		                    </td>
+
+		                    <!-- UPDATE STATUS -->
+
+		                    <td>
+
+		                        <form class="recruitment-action"
+		                              th:action="@{/admin/job-applicants/{id}/status(id=${appRecord.id})}"
+		                              method="post">
+
+		                            <select name="status" required>
+
+		                                <option value="APPLIED"
+		                                        th:selected="${appRecord.status == 'APPLIED'}">
+		                                    Applied
+		                                </option>
+
+		                                <option value="SHORTLISTED"
+		                                        th:selected="${appRecord.status == 'SHORTLISTED'}">
+		                                    Shortlisted
+		                                </option>
+
+		                                <option value="INTERVIEW SCHEDULED"
+		                                        th:selected="${appRecord.status == 'INTERVIEW SCHEDULED'}">
+		                                    Interview Scheduled
+		                                </option>
+
+		                                <option value="SELECTED"
+		                                        th:selected="${appRecord.status == 'SELECTED'}">
+		                                    Selected
+		                                </option>
+
+		                                <option value="REJECTED"
+		                                        th:selected="${appRecord.status == 'REJECTED'}">
+		                                    Rejected
+		                                </option>
+
+		                            </select>
+
+		                            <button type="submit" class="btn-primary">
+		                                Update
+		                            </button>
+
+		                        </form>
+
+		                    </td>
+
+		                </tr>
+
+		                <tr id="noRecruitmentResults"
+		                    th:if="${jobApplications == null or #lists.isEmpty(jobApplications)}">
+
+		                    <td colspan="7" class="empty-message">
+		                        No job applications have been received yet.
+		                    </td>
+
+		                </tr>
+
+		                </tbody>
+
+		            </table>
+
+		            <p id="noFilterResults"
+		               class="empty-message"
+		               style="display:none;">
+		                No applicants match your search or selected filters.
+		            </p>
+
+		        </div>
+
+		    </div>
+
+		</section>
+
+
+
+        <!-- SECTION 9: CANDIDATES -->
+
+		
+		<section id="section-candidates"
+		         class="dashboard-section"
+		         style="display:none;"
+		         th:if="${isHR}">
+
+		    <div class="card">
+
+		        <h2 class="card-title">Registered Candidates</h2>
+
+		        <p class="section-description">
+		            View all candidates who have registered on the PeopleSync career portal.
+		        </p>
+
+		        <div style="overflow-x:auto;">
+
+		            <table style="width:100%; border-collapse:collapse;">
+
+		                <thead>
+		                    <tr>
+		                        <th>Candidate ID</th>
+		                        <th>Candidate Name</th>
+		                        <th>Email</th>
+		                        <th>Mobile Number</th>
+		                        <th>Registration Date</th>
+		                        <th>Profile Status</th>
+		                    </tr>
+		                </thead>
+
+		                <tbody>
+
+		                    <tr th:each="candidate : ${candidates}">
+
+		                        <td th:text="${candidate.id}"></td>
+
+		                        <td th:text="${candidate.candidateName}"></td>
+
+		                        <td th:text="${candidate.email}"></td>
+
+		                        <td th:text="${candidate.mobileNo != null
+		                                      ? candidate.mobileNo : '-'}"></td>
+
+		                        <td th:text="${candidate.registeredDate}"></td>
+
+		                        <td th:text="${candidate.status}"></td>
+
+		                    </tr>
+
+		                    <tr th:if="${#lists.isEmpty(candidates)}">
+		                        <td colspan="6"
+		                            style="text-align:center; padding:25px;">
+		                            No candidates have registered yet.
+		                        </td>
+		                    </tr>
+
+		                </tbody>
+
+		            </table>
+
+		        </div>
+
+		    </div>
+
+		</section>
+
+    </main>
+</div>
+
+
+<!-- ADD EMPLOYEE MODAL -->
+
+<div id="addEmployeeModal" class="modal">
+
+    <div class="modal-card">
+
+        <h2 style="margin-bottom:20px;">Add New Employee</h2>
+
+        <form th:action="@{/admin/employee/add}" method="post">
+			
+			
+			<!-- BANK DETAILS -->
+
+			<h3 style="margin:20px 0 12px; color:#1d4ed8;">
+			    Bank Account Details
+			</h3>
+
+			<div class="form-group">
+			    <label>Account Holder Name</label>
+			    <input type="text" name="accountHolderName">
+			</div>
+
+			<div class="form-group">
+			    <label>Bank Name</label>
+			    <input type="text" name="bankName">
+			</div>
+
+			<div class="form-group">
+			    <label>Account Number</label>
+			    <input type="text" name="bankAccount">
+			</div>
+
+			<div class="form-group">
+			    <label>IFSC Code</label>
+			    <input type="text" name="ifscCode">
+			</div>
+
+
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" name="firstName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" name="lastName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" minlength="8" required>
+            </div>
+
+            <div class="form-group">
+                <label>Designation</label>
+
+                <select name="designation" required>
+                    <option value="EMPLOYEE">Employee</option>
+                    <option value="MANAGER">Manager</option>
+                    <option value="HR">HR Admin</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" name="department" placeholder="Example: IT">
+            </div>
+
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" name="mobileNo" maxlength="15">
+            </div>
+
+            <div class="form-group">
+                <label>Basic Salary</label>
+                <input type="number"
+                       name="basicSalary"
+                       min="0"
+                       step="0.01"
+                       value="0">
+            </div>
+
+            <div class="form-actions">
+
+                <button type="button"
+                        class="btn-secondary"
+                        onclick="closeAddModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn-primary">Save Employee</button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- EDIT EMPLOYEE MODAL -->
+
+<div id="editEmployeeModal" class="modal">
+
+    <div class="modal-card">
+
+        <h2 style="margin-bottom:20px;">Edit Employee Details</h2>
+
+        <form th:action="@{/admin/employee/edit}" method="post">
+			
+			
+			<!-- BANK DETAILS -->
+
+			<h3 style="margin:20px 0 12px; color:#1d4ed8;">
+			    Bank Account Details
+			</h3>
+
+			<div class="form-group">
+			    <label>Account Holder Name</label>
+			    <input type="text"
+			           id="editAccountHolderName"
+			           name="accountHolderName"
+			           maxlength="150">
+			</div>
+
+			<div class="form-group">
+			    <label>Bank Name</label>
+			    <input type="text"
+			           id="editBankName"
+			           name="bankName"
+			           maxlength="100">
+			</div>
+
+			<div class="form-group">
+			    <label>Account Number</label>
+			    <input type="text"
+			           id="editBankAccount"
+			           name="bankAccount"
+			           maxlength="30">
+			</div>
+
+			<div class="form-group">
+			    <label>IFSC Code</label>
+			    <input type="text"
+			           id="editIfscCode"
+			           name="ifscCode"
+			           maxlength="20"
+			           style="text-transform:uppercase;">
+			</div>
+
+
+            <input type="hidden" id="editEmpId" name="empId">
+
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="editFirstName"
+                       name="firstName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="editLastName"
+                       name="lastName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="editEmail"
+                       name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Designation</label>
+                <select id="editDesignation" name="designation" required>
+                    <option value="EMPLOYEE">Employee</option>
+                    <option value="MANAGER">Manager</option>
+                    <option value="HR">HR Admin</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Department</label>
+                <input type="text" id="editDepartment"
+                       name="department">
+            </div>
+
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" id="editMobile"
+                       name="mobileNo" maxlength="15">
+            </div>
+
+            <div class="form-group">
+                <label>Basic Salary (Monthly)</label>
+                <input type="number" id="editBasicSalary"
+                       name="basicSalary"
+                       min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Account Status</label>
+                <select id="editStatus" name="status" required>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="INACTIVE">INACTIVE</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+
+                <button type="button"
+                        class="btn-secondary"
+                        onclick="closeEditModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn-primary">
+                    Update Employee
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+    // LIVE CLOCK
+
+    function updateClock() {
+
+        const now = new Date();
+
+        const clockElement = document.getElementById("liveClock");
+
+        if (clockElement) {
+            clockElement.textContent =
+                now.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: true
+                });
+        }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+
+    // SECTION SWITCHING
+
+    function showSection(sectionName, clickedLink) {
+
+        const sections = document.querySelectorAll(".dashboard-section");
+
+        sections.forEach(section => {
+            section.style.display = "none";
+        });
+
+        const selectedSection =
+            document.getElementById("section-" + sectionName);
+
+        if (selectedSection) {
+            selectedSection.style.display = "block";
+        } else {
+            sectionName = "overview";
+            document.getElementById("section-overview").style.display = "block";
+        }
+
+        document.querySelectorAll(".nav-link").forEach(link => {
+            link.classList.remove("active");
+        });
+
+        if (clickedLink) {
+            clickedLink.classList.add("active");
+        } else {
+            const matchingLink = document.querySelector(
+                '.nav-link[data-section="' + sectionName + '"]'
+            );
+
+            if (matchingLink) {
+                matchingLink.classList.add("active");
+            }
+        }
+
+        history.replaceState(null, "", "#section-" + sectionName);
+    }
+
+
+    // OPEN SECTION AFTER PAGE RELOAD
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const hash = window.location.hash;
+
+        let sectionName = hash.startsWith("#section-")
+            ? hash.replace("#section-", "")
+            : "overview";
+
+        const validSections = [
+            "overview",
+            "employees",
+            "attendance",
+            "leaves",
+            "payroll",
+            "projects",
+            "jobs",
+			"recruitment",
+            "candidates"
+        ];
+
+        if (!validSections.includes(sectionName)) {
+            sectionName = "overview";
+        }
+
+        const targetSection =
+            document.getElementById("section-" + sectionName);
+
+        if (!targetSection) {
+            sectionName = "overview";
+        }
+
+        showSection(sectionName);
+    });
+
+
+    // ADD EMPLOYEE MODAL
+
+    function openAddModal() {
+        document.getElementById("addEmployeeModal").style.display = "flex";
+    }
+
+    function closeAddModal() {
+        document.getElementById("addEmployeeModal").style.display = "none";
+    }
+
+
+    // CLOSE ADD MODAL WHEN CLICKING OUTSIDE
+
+    const addEmployeeModal = document.getElementById("addEmployeeModal");
+
+    if (addEmployeeModal) {
+        addEmployeeModal.addEventListener("click", function (event) {
+            if (event.target === this) {
+                closeAddModal();
+            }
+        });
+    }
+
+
+    // LEAVE DATE VALIDATION
+
+    const fromDateInput = document.getElementById("fromDate");
+    const toDateInput = document.getElementById("toDate");
+
+    if (fromDateInput && toDateInput) {
+
+        fromDateInput.addEventListener("change", function () {
+
+            toDateInput.min = this.value;
+
+            if (toDateInput.value && toDateInput.value < this.value) {
+                toDateInput.value = this.value;
+            }
+
+        });
+
+        toDateInput.addEventListener("change", function () {
+
+            if (fromDateInput.value && this.value < fromDateInput.value) {
+                alert("To Date cannot be earlier than From Date.");
+                this.value = "";
+            }
+
+        });
+
+    }
+
+
+    // EDIT EMPLOYEE MODAL
+    // IMPORTANT: This function is outside the leave-date validation condition.
+
+    function editEmployee(button) {
+		
+		document.getElementById("editAccountHolderName").value =
+		    button.dataset.accountHolder || "";
+
+		document.getElementById("editBankName").value =
+		    button.dataset.bankName || "";
+
+		document.getElementById("editBankAccount").value =
+		    button.dataset.bankAccount || "";
+
+		document.getElementById("editIfscCode").value =
+		    button.dataset.ifsc || "";
+
+        document.getElementById("editEmpId").value =
+            button.dataset.id;
+
+        document.getElementById("editFirstName").value =
+            button.dataset.firstName || "";
+
+        document.getElementById("editLastName").value =
+            button.dataset.lastName || "";
+
+        document.getElementById("editEmail").value =
+            button.dataset.email || "";
+
+        document.getElementById("editDesignation").value =
+            button.dataset.designation || "EMPLOYEE";
+
+        document.getElementById("editDepartment").value =
+            button.dataset.department || "";
+
+        document.getElementById("editMobile").value =
+            button.dataset.mobile || "";
+
+        document.getElementById("editBasicSalary").value =
+            button.dataset.salary || "0";
+
+        document.getElementById("editStatus").value =
+            button.dataset.status || "ACTIVE";
+
+        document.getElementById("editEmployeeModal").style.display = "flex";
+    }
+
+
+    // CLOSE EDIT EMPLOYEE MODAL
+
+    function closeEditModal() {
+        document.getElementById("editEmployeeModal").style.display = "none";
+    }
+
+
+    // CLOSE EDIT MODAL WHEN CLICKING OUTSIDE
+
+    const editEmployeeModal = document.getElementById("editEmployeeModal");
+
+    if (editEmployeeModal) {
+        editEmployeeModal.addEventListener("click", function (event) {
+            if (event.target === this) {
+                closeEditModal();
+            }
+        });
+    }
+	
+	
+	function filterRecruitmentApplications() {
+
+	    const searchValue =
+	        document.getElementById("applicantSearch")
+	            .value.toLowerCase().trim();
+
+	    const jobValue =
+	        document.getElementById("jobFilter").value;
+
+	    const statusValue =
+	        document.getElementById("statusFilter").value;
+
+	    const rows = document.querySelectorAll(".recruitment-row");
+
+	    let visibleCount = 0;
+
+	    rows.forEach(row => {
+
+	        const searchText =
+	            (row.dataset.search || "").toLowerCase();
+
+	        const jobId = row.dataset.job || "";
+	        const status = row.dataset.status || "";
+
+	        const matchesSearch =
+	            searchText.includes(searchValue);
+
+	        const matchesJob =
+	            jobValue === "" || jobId === jobValue;
+
+	        const matchesStatus =
+	            statusValue === "" || status === statusValue;
+
+	        const visible =
+	            matchesSearch && matchesJob && matchesStatus;
+
+	        row.style.display = visible ? "" : "none";
+
+	        if (visible) {
+	            visibleCount++;
+	        }
+
+	    });
+
+	    const noResults =
+	        document.getElementById("noFilterResults");
+
+	    if (noResults) {
+	        noResults.style.display =
+	            rows.length > 0 && visibleCount === 0 ? "block" : "none";
+	    }
+	}
+
+	function resetRecruitmentFilters() {
+
+	    document.getElementById("applicantSearch").value = "";
+	    document.getElementById("jobFilter").value = "";
+	    document.getElementById("statusFilter").value = "";
+
+	    filterRecruitmentApplications();
+	}
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleSync | Job Applicants</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #263248;
+        }
+
+        .header {
+            background: #1e3a8a;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h2 {
+            font-size: 23px;
+        }
+
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 10px 16px;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            font-size: 27px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .summary {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .summary strong {
+            font-size: 27px;
+            color: #2563eb;
+        }
+
+        .summary p {
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1150px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1e3a8a;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #475569;
+        }
+
+        .candidate-name {
+            color: #1e293b;
+            font-weight: bold;
+        }
+
+        .resume-link {
+            display: inline-block;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .resume-link:hover {
+            text-decoration: underline;
+        }
+
+        .no-resume {
+            color: #94a3b8;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font-size: 12px;
+        }
+
+        .update-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .update-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 15px;
+            color: #64748b;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                padding: 0 12px;
+            }
+
+            .table-card {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h2>PeopleSync HRMS</h2>
+    <a th:href="@{/dashboard}" class="back-btn">Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Job Applicants</h1>
+        <p>View candidate applications, check resumes and update application status.</p>
+    </div>
+
+    <div class="alert-success"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <div class="alert-error"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="summary">
+        <strong th:text="${applications != null ? #lists.size(applications) : 0}">0</strong>
+        <p>Total Job Applications</p>
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-wrapper"
+             th:if="${applications != null && !#lists.isEmpty(applications)}">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Candidate Name</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Job Applied</th>
+                        <th>Qualification</th>
+                        <th>College</th>
+                        <th>CGPA</th>
+                        <th>Applied Date</th>
+                        <th>Resume</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="appRecord : ${applications}">
+
+                        <td th:text="${application.id}">1</td>
+
+                        <td class="candidate-name"
+                            th:text="${application.applicantName}">
+                            Candidate Name
+                        </td>
+
+                        <td th:text="${application.email}">
+                            candidate@gmail.com
+                        </td>
+
+                        <td th:text="${application.mobileNo}">
+                            9876543210
+                        </td>
+
+                        <td th:text="${application.jobOpening.jobTitle}">
+                            Software Developer
+                        </td>
+
+                        <td th:text="${application.qualification}">
+                            B.Tech
+                        </td>
+
+                        <td th:text="${application.collegeName}">
+                            College Name
+                        </td>
+
+                        <td th:text="${application.cgpa}">
+                            8.50
+                        </td>
+
+                        <td th:text="${application.appliedDate}">
+                            2026-11-13
+                        </td>
+
+                        <td>
+                            <a th:if="${application.resumePath != null && !application.resumePath.isEmpty()}"
+                              th:href="@{/admin/job-applicants/{id}/resume(id=${appRecord.id})}"
+                               class="resume-link"
+                               target="_blank">
+                                View Resume
+                            </a>
+
+                            <span th:unless="${application.resumePath != null && !application.resumePath.isEmpty()}"
+                                  class="no-resume">
+                                Not uploaded
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:text="${application.status}">
+								  th:action="@{/admin/job-applicants/{id}/status(id=${appRecord.id})}"
+                                APPLIED
+                            </span>
+                        </td>
+
+                        <td>
+                            <form class="status-form"
+                                  th:action="@{/admin/job-applicants/{id}/status(id=${application.id})}"
+                                  method="post">
+
+                                <select name="status" required>
+                                    <option value="APPLIED"
+                                            th:selected="${application.status == 'APPLIED'}">
+                                        Applied
+                                    </option>
+
+                                    <option value="SHORTLISTED"
+                                            th:selected="${application.status == 'SHORTLISTED'}">
+                                        Shortlisted
+                                    </option>
+
+                                    <option value="INTERVIEW SCHEDULED"
+                                            th:selected="${application.status == 'INTERVIEW SCHEDULED'}">
+                                        Interview Scheduled
+                                    </option>
+
+                                    <option value="SELECTED"
+                                            th:selected="${application.status == 'SELECTED'}">
+                                        Selected
+                                    </option>
+
+                                    <option value="REJECTED"
+                                            th:selected="${application.status == 'REJECTED'}">
+                                        Rejected
+                                    </option>
+                                </select>
+
+                                <button type="submit" class="update-btn">
+                                    Update
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="empty-message"
+             th:if="${applications == null || #lists.isEmpty(applications)}">
+            <h3>No applications found</h3>
+            <p>Candidate applications will appear here after submission.</p>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>
